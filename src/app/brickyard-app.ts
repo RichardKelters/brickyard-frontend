@@ -1,4 +1,4 @@
-import { COMPACT_LAYOUT_MEDIA_QUERY, DOCUMENTATION_PATH } from '@/domain/constants.js';
+import { COMPACT_LAYOUT_MEDIA_QUERY } from '@/domain/constants.js';
 import {
   addBrick,
   addStack,
@@ -64,55 +64,38 @@ export function mountBrickyardPage(
     },
   });
 
-  const sidebar = createSidebar(
-    {
-      commit,
-      openConfig: (opener) => {
-        openConfigDialog(brickyard.config, opener, (config) => {
-          commit(updateConfig(brickyard, config));
-        });
-      },
-      openTransfer: (opener) => {
-        openTransferDialog({
-          brickyard,
-          opener,
-          onImport: (imported) => {
-            commit(imported);
-          },
-        });
-      },
+  const sidebar = createSidebar({
+    commit,
+    openConfig: (opener) => {
+      openConfigDialog(brickyard.config, opener, (config) => {
+        commit(updateConfig(brickyard, config));
+      });
     },
-    'sidebar-heading',
-  );
+    openTransfer: (opener) => {
+      openTransferDialog({
+        brickyard,
+        opener,
+        onImport: (imported) => {
+          commit(imported);
+        },
+      });
+    },
+  });
 
+  const tabLabel = el('span', { text: 'Edit' });
   const tab = el('button', {
     className: 'sidebar-tab',
-    attrs: { type: 'button', 'aria-controls': 'sidebar', 'aria-expanded': 'false' },
-    children: [icon(ICON_PATHS.settings), el('span', { text: 'Edit' })],
+    attrs: { type: 'button', 'aria-controls': 'sidebar', 'aria-expanded': 'false', 'aria-label': 'Open editor' },
+    children: [icon(ICON_PATHS.settings), tabLabel],
     on: { click: () => { setSidebarOpen(!sidebarOpen, tab); } },
   });
 
   const sidebarElement = el('aside', {
     className: 'sidebar',
-    attrs: { id: 'sidebar', 'aria-labelledby': 'sidebar-heading', inert: '' },
-    children: [
-      el('div', {
-        className: 'sidebar-header',
-        children: [
-          el('h2', { attrs: { id: 'sidebar-heading' }, text: 'Editor' }),
-          el('button', {
-            className: 'icon-button',
-            attrs: { type: 'button', 'aria-label': 'Close editor' },
-            children: [icon(ICON_PATHS.close)],
-            on: { click: () => { setSidebarOpen(false, tab); } },
-          }),
-        ],
-      }),
-      sidebar.element,
-    ],
+    attrs: { id: 'sidebar', 'aria-label': 'Editor', inert: '' },
+    children: [sidebar.element],
   });
 
-  const title = el('h1', { className: 'account-title', text: `${window.location.host}/${accountName}` });
   const note = loaded.kind === 'reset'
     ? el('p', {
         className: 'notice notice-warning',
@@ -121,16 +104,6 @@ export function mountBrickyardPage(
       })
     : null;
 
-  const documentation = el('a', {
-    className: 'documentation-link',
-    attrs: { href: DOCUMENTATION_PATH },
-    text: 'Documentation',
-  });
-
-  const header = el('header', {
-    className: 'app-header',
-    children: [title, documentation],
-  });
   const workspace = el('div', {
     className: 'workspace',
     children: [canvas.element, sidebarElement],
@@ -139,7 +112,7 @@ export function mountBrickyardPage(
   container.replaceChildren(
     el('div', {
       className: 'brickyard-page',
-      children: [header, ...(note ? [note] : []), workspace, tab],
+      children: [...(note ? [note] : []), workspace, tab],
     }),
   );
 
@@ -153,7 +126,7 @@ export function mountBrickyardPage(
     }
     render();
     if (open) {
-      sidebarElement.querySelector<HTMLElement>('input, select, button')?.focus();
+      sidebarElement.querySelector<HTMLElement>('a, input, select, button')?.focus();
     } else {
       focusTarget?.focus();
     }
@@ -170,6 +143,8 @@ export function mountBrickyardPage(
       sidebarElement.setAttribute('inert', '');
     }
     tab.setAttribute('aria-expanded', String(sidebarOpen));
+    tab.setAttribute('aria-label', sidebarOpen ? 'Close editor' : 'Open editor');
+    tabLabel.textContent = sidebarOpen ? 'Close' : 'Edit';
     tab.classList.toggle('is-open', sidebarOpen);
   }
 
@@ -178,6 +153,13 @@ export function mountBrickyardPage(
       return;
     }
     if (document.querySelector('dialog[open]') !== null) {
+      return;
+    }
+    const menu = document.querySelector<HTMLElement>('.menu-panel:popover-open');
+    if (menu) {
+      event.preventDefault();
+      menu.hidePopover();
+      menu.parentElement?.querySelector<HTMLElement>('.menu-toggle')?.focus();
       return;
     }
     setSidebarOpen(false, tab);

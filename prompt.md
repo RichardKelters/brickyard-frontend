@@ -205,8 +205,8 @@ Create a fixed-width, responsive right sidebar containing:
    - Documentation - open `/brickyard/help/index.htm` in a new browser tab.
    - Configuration - open the configuration dialog.
    - Export / Import - open the export/import dialog.
-2. A "Predefined bricks" stack:
-   - Include a search field in the title area.
+2. A predefined-bricks stack:
+   - Use a search field instead of a title.
    - Filter predefined bricks by text or category.
    - Allow mouse and touch drag-and-drop from the repository list into a user
      stack.
@@ -233,6 +233,7 @@ In edit mode, support mouse and touch dragging of stacks and user bricks.
 Adding and removing:
 
 - Each stack has a hamburger menu in edit mode.
+- Keep stack and brick menus visible when open, including at viewport edges.
 - Edit - open the stack edit dialog.
 - Add stack - open the stack edit dialog for a new stack.
 - Add brick - open the brick edit dialog for a new brick.
@@ -266,7 +267,6 @@ Let the user edit:
 - Title text color.
 - Border color.
 - Background color.
-- Collapsed state.
 
 Include a "Use default" option for each color. Empty or default values inherit
 the brickyard defaults.

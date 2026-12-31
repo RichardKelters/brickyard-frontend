@@ -81,10 +81,12 @@ schemas before they are used.
 
 ### Interaction
 
-- Drag-and-drop has a menu alternative for every action: open a stack or brick
-  menu and choose a move direction.
+- To move an existing stack or brick without dragging, open its menu and choose
+  a move direction. Predefined bricks can be added by dragging them to a stack.
 - The editor sidebar is closed by default. Open it with the **Edit** button or
   the right-edge tab. **Escape** closes the editor, a menu, or a dialog.
+- The sidebar's Brickyard stack contains documentation, configuration, and
+  export/import actions. Search the second stack to filter predefined bricks.
 - On touch devices, swipe left from the right 24px edge to open the editor, and
   swipe right inside it to close it.
 - The layout is a greedy column packing. Tall stacks are clamped to the

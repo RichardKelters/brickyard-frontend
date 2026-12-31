@@ -7,6 +7,7 @@ import { attachDrag, type Placement } from '@/ui/drag.js';
 import { el, icon, ICON_PATHS } from '@/ui/dom.js';
 import { confirmAction } from '@/ui/dialog.js';
 import { wheelToHorizontal } from '@/ui/gestures.js';
+import { menuPosition } from '@/ui/menu-position.js';
 
 export interface CanvasActions {
   commit(next: Brickyard): void;
@@ -223,37 +224,70 @@ export function createBrickyardCanvas(actions: CanvasActions): BrickyardCanvas {
     focusKey: string,
     items: readonly { readonly label: string; readonly disabled?: boolean; readonly danger?: boolean; readonly run: (opener: HTMLElement) => void }[],
   ): HTMLElement => {
-    const details = el('details', { className: 'menu' });
-    const summary = el('summary', {
+    const menu = el('div', { className: 'menu' });
+    const toggle = el('button', {
       className: 'icon-button menu-toggle',
-      attrs: { 'aria-label': label, 'data-focus-key': focusKey },
+      attrs: { type: 'button', 'aria-label': label, 'aria-expanded': 'false', 'data-focus-key': focusKey },
       children: [icon(ICON_PATHS.menu)],
+      on: {
+        click: () => {
+          if (panel.matches(':popover-open')) {
+            panel.hidePopover();
+          } else {
+            panel.showPopover();
+            positionMenu(panel, toggle);
+          }
+        },
+      },
     });
     const panel = el('div', {
       className: 'menu-panel',
-      attrs: { role: 'group', 'aria-label': label },
+      attrs: { popover: 'auto', role: 'group', 'aria-label': label },
       children: items.map((item) => el('button', {
         className: `menu-item${item.danger ? ' is-danger' : ''}`,
         attrs: { type: 'button', ...(item.disabled ? { disabled: '' } : {}) },
         text: item.label,
         on: {
           click: () => {
-            details.open = false;
-            item.run(summary);
+            panel.hidePopover();
+            item.run(toggle);
           },
         },
       })),
     });
-    details.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && details.open) {
+    panel.addEventListener('toggle', () => {
+      toggle.setAttribute('aria-expanded', String(panel.matches(':popover-open')));
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && panel.matches(':popover-open')) {
         event.stopPropagation();
-        details.open = false;
-        summary.focus();
+        event.preventDefault();
+        panel.hidePopover();
+        toggle.focus();
       }
     });
-    details.append(summary, panel);
-    return details;
+    menu.append(toggle, panel);
+    return menu;
   };
+
+  const positionMenu = (panel: HTMLElement, toggle: HTMLElement): void => {
+    const bounds = panel.getBoundingClientRect();
+    const position = menuPosition(
+      toggle.getBoundingClientRect(),
+      { width: bounds.width, height: bounds.height },
+      { width: window.innerWidth, height: window.innerHeight },
+    );
+    panel.style.left = `${String(position.left)}px`;
+    panel.style.top = `${String(position.top)}px`;
+  };
+
+  element.addEventListener('scroll', () => {
+    const panel = element.querySelector<HTMLElement>('.menu-panel:popover-open');
+    const toggle = panel?.parentElement?.querySelector<HTMLElement>('.menu-toggle');
+    if (panel && toggle) {
+      positionMenu(panel, toggle);
+    }
+  }, true);
 
   const renderStackMenu = (stack: Stack, current: CanvasState): HTMLElement => {
     const dirs: MoveDirection[] = ['up', 'down', 'left', 'right'];

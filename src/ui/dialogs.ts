@@ -114,7 +114,6 @@ export function openStackDialog(options: {
     colorField('titleColor', 'Title text color', stack?.titleColor ?? null, style.titleColor, true),
     colorField('borderColor', 'Border color', stack?.borderColor ?? null, style.borderColor, true),
     colorField('backgroundColor', 'Background color', stack?.backgroundColor ?? null, style.backgroundColor, true),
-    checkboxField('collapsed', 'Collapsed', stack?.collapsed ?? false),
   ];
   const controls = formFields(fields);
   const form = buildForm(
@@ -124,6 +123,7 @@ export function openStackDialog(options: {
       const candidate = {
         id: stack?.id ?? createId(),
         bricks: stack?.bricks ?? [],
+        collapsed: stack?.collapsed ?? false,
         ...readValues(fields),
       };
       const result = validate(StackSchema, candidate);

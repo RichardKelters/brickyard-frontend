@@ -362,27 +362,6 @@ dialog::backdrop {
   overflow: hidden;
 }
 
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6rem 1rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.account-title {
-  margin: 0;
-  font-size: 1rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  overflow-wrap: anywhere;
-}
-
-.documentation-link {
-  white-space: nowrap;
-}
-
 .brickyard-page > .notice {
   border-radius: 0;
   border-width: 0 0 1px;
@@ -548,26 +527,24 @@ dialog::backdrop {
   position: relative;
 }
 
-.menu > summary {
-  list-style: none;
-}
-
-.menu > summary::-webkit-details-marker {
-  display: none;
-}
-
 .menu-panel {
-  position: absolute;
-  right: 0;
+  position: fixed;
+  inset: auto;
   z-index: 5;
   display: grid;
-  min-width: 200px;
+  width: min(200px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
   padding: 0.3rem;
-  margin-top: 0.25rem;
+  margin: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.menu-panel:not(:popover-open) {
+  display: none;
 }
 
 .menu-item {
@@ -643,48 +620,32 @@ body.is-drag-active {
   display: none;
 }
 
-.sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.sidebar-header h2 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-
 .sidebar-body {
   overflow-y: auto;
   display: grid;
+  align-content: start;
   gap: 1rem;
   padding: 0.75rem;
 }
 
-.panel {
-  display: grid;
-  gap: 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0.6rem;
-}
-
-.panel-header h3 {
-  margin: 0;
-  font-size: 0.95rem;
-}
-
-.panel-body {
+.repository-body {
   display: grid;
   gap: 0.5rem;
+  padding: 0.5rem;
 }
 
-.action-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.sidebar-action {
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sidebar-action:hover {
+  background: #f0f2f5;
 }
 
 .repository-list {
@@ -799,8 +760,7 @@ body.is-drag-active {
     z-index: 31;
   }
 
-  .sidebar-header .icon-button,
-  .repository-item .button,
+  .sidebar-action,
   .field-control,
   .field input:not([type="checkbox"]),
   .field select,

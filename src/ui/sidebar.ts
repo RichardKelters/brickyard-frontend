@@ -14,7 +14,7 @@ export interface SidebarActions {
 
 export interface Sidebar {
   readonly element: HTMLElement;
-  /** Refreshes the stack selector and the repository list without recreating the search field. */
+  /** Refreshes the repository list without recreating the search field. */
   update(brickyard: Brickyard): void;
 }
 
@@ -22,15 +22,11 @@ export interface Sidebar {
  * Creates the editor sidebar. The search input is created once so typing keeps
  * focus; only the result list is rebuilt when the query changes.
  */
-export function createSidebar(actions: SidebarActions, headingId: string): Sidebar {
+export function createSidebar(actions: SidebarActions): Sidebar {
   let current: Brickyard | null = null;
   let repository: RepositoryBrick[] = [...PREDEFINED_BRICKS];
   let query = '';
 
-  const stackSelect = el('select', {
-    className: 'field-control',
-    attrs: { id: 'sidebar-target-stack', 'aria-label': 'Stack to add predefined bricks to' },
-  });
   const list = el('ul', { className: 'repository-list', attrs: { 'aria-label': 'Predefined bricks' } });
   const search = el('input', {
     className: 'field-control',
@@ -42,13 +38,6 @@ export function createSidebar(actions: SidebarActions, headingId: string): Sideb
       },
     },
   });
-
-  const addFromRepository = (entry: RepositoryBrick): void => {
-    if (current === null || stackSelect.value === '') {
-      return;
-    }
-    actions.commit(addBrick(current, stackSelect.value, createBrickFromRepository(entry), 'end'));
-  };
 
   const renderList = (): void => {
     const items = filterRepositoryBricks(repository, query);
@@ -62,12 +51,6 @@ export function createSidebar(actions: SidebarActions, headingId: string): Sideb
         attrs: { 'aria-hidden': 'true', 'data-drag-handle': '' },
         children: [icon(ICON_PATHS.grip)],
       });
-      const addButton = el('button', {
-        className: 'button button-small',
-        attrs: { type: 'button', 'aria-label': `Add "${entry.text}" to the selected stack` },
-        text: 'Add',
-        on: { click: () => { addFromRepository(entry); } },
-      });
       const item = el('li', {
         className: 'repository-item',
         children: [
@@ -79,7 +62,6 @@ export function createSidebar(actions: SidebarActions, headingId: string): Sideb
               el('span', { text: entry.text }),
             ],
           }),
-          addButton,
         ],
       });
       attachDrag(grip, item, {
@@ -106,64 +88,53 @@ export function createSidebar(actions: SidebarActions, headingId: string): Sideb
   };
 
   const repositorySection = el('section', {
-    className: 'panel',
-    attrs: { 'aria-labelledby': 'predefined-heading' },
+    className: 'stack',
+    attrs: { 'aria-label': 'Predefined bricks' },
     children: [
       el('header', {
-        className: 'panel-header',
-        children: [el('h3', { attrs: { id: 'predefined-heading' }, text: 'Predefined bricks' }), search],
+        className: 'stack-header',
+        children: [search],
       }),
       el('div', {
-        className: 'panel-body',
-        children: [
-          el('label', { className: 'field-label', attrs: { for: 'sidebar-target-stack' }, text: 'Add to stack' }),
-          stackSelect,
-          list,
-        ],
+        className: 'repository-body',
+        children: [list],
       }),
     ],
   });
 
   const brickyardSection = el('section', {
-    className: 'panel',
+    className: 'stack',
     attrs: { 'aria-labelledby': 'brickyard-heading' },
     children: [
-      el('header', { className: 'panel-header', children: [el('h3', { attrs: { id: 'brickyard-heading' }, text: 'Brickyard' })] }),
-      el('div', {
-        className: 'panel-body action-list',
+      el('header', { className: 'stack-header', children: [el('h2', { className: 'stack-title', attrs: { id: 'brickyard-heading' }, text: 'Brickyard' })] }),
+      el('ul', {
+        className: 'stack-bricks',
         children: [
-          el('a', {
-            className: 'button',
+          el('li', { children: [el('a', {
+            className: 'brick sidebar-action',
             attrs: { href: DOCUMENTATION_PATH, target: '_blank', rel: 'noopener noreferrer' },
             text: 'Documentation',
-          }),
-          el('button', {
-            className: 'button',
+          })] }),
+          el('li', { children: [el('button', {
+            className: 'brick sidebar-action',
             attrs: { type: 'button' },
             text: 'Configuration',
             on: { click: (event) => { actions.openConfig(event.currentTarget as HTMLElement); } },
-          }),
-          el('button', {
-            className: 'button',
+          })] }),
+          el('li', { children: [el('button', {
+            className: 'brick sidebar-action',
             attrs: { type: 'button' },
             text: 'Export / Import',
             on: { click: (event) => { actions.openTransfer(event.currentTarget as HTMLElement); } },
-          }),
+          })] }),
         ],
       }),
     ],
   });
 
-  const element = el('aside', {
-    className: 'sidebar',
-    attrs: { id: 'sidebar', 'aria-labelledby': headingId },
-    children: [
-      el('header', {
-        className: 'sidebar-header',
-        children: [el('h2', { attrs: { id: headingId, tabindex: '-1' }, text: 'Edit brickyard' })],
-      }),
-      el('div', { className: 'sidebar-body', children: [brickyardSection, repositorySection] }),
-    ],
+  const element = el('div', {
+    className: 'sidebar-body',
+    children: [brickyardSection, repositorySection],
   });
 
   renderList();
@@ -173,11 +144,6 @@ export function createSidebar(actions: SidebarActions, headingId: string): Sideb
     update(brickyard: Brickyard): void {
       current = brickyard;
       repository = buildRepositoryBricks(brickyard);
-      const previous = stackSelect.value;
-      stackSelect.replaceChildren(...brickyard.stacks.map((stack) => el('option', { attrs: { value: stack.id }, text: stack.title || 'Untitled stack' })));
-      const stillPresent = brickyard.stacks.some((stack) => stack.id === previous);
-      stackSelect.value = stillPresent ? previous : (brickyard.stacks[0]?.id ?? '');
-      stackSelect.disabled = brickyard.stacks.length === 0;
       renderList();
     },
   };

@@ -5,7 +5,7 @@
   "mounts": [
     "source=${devcontainerId}-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
   ],
-  "postCreateCommand": "sudo chown node:node node_modules && npm ci",
+  "postCreateCommand": "sudo chown node:node node_modules && npm install -g npm@latest && npm ci",
   "customizations": {
     "vscode": {
       "extensions": [
